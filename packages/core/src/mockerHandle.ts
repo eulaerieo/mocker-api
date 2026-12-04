@@ -45,6 +45,9 @@ export function mockerHandle(param: MockerHandleOptions) {
     if (typeof result === 'function') {
       const rgxStr = ~mockerKey.indexOf(' ') ? ' ' : '';
       req.params = pathMatch({ sensitive: false, trailing: false, end: false })(mockerKey.split(new RegExp(rgxStr))[1])(URL.parse(req.url).pathname);
+      // A handler that only sets the status still needs the body suppressed for 204/304.
+      const end = res.end.bind(res);
+      res.end = (...args: any[]) => end(...args);
       result(req, res, next);
     } else if (res.statusCode === 204 || res.statusCode === 304) {
       // 204/304 must not carry a body; res.json would add one and strict clients reject it.
